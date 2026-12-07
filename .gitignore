@@ -1,0 +1,21 @@
+node_modules/
+dist/
+!plugin/dist/
+.corpus/
+.cache/
+*.log
+.DS_Store
+skimlint-report/
+.idea/
+.claude/
+.next/
+.env*
+!.env.example
+*.vsix
+skimlint.config.json
+CLAUDE.local.md
+# Votes collected in local mode stay on the voter's machine until they choose to submit them.
+data/votes/local-*/
+# Staging area for generated variant pairs before review.
+data/corpus/variants-staging/
+codeshape-report/

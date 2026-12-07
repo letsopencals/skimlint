@@ -1,0 +1,47 @@
+{
+  "name": "skimlint-vscode",
+  "displayName": "skimlint",
+  "description": "Flags functions that are hard to scan (walls, deep nesting, ternary ladders, long lines) in any language.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "opencals",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/letsopencals/skimlint" },
+  "homepage": "https://github.com/letsopencals/skimlint",
+  "categories": ["Linters"],
+  "keywords": ["readability", "code quality", "lsp"],
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "configuration": {
+      "title": "skimlint",
+      "properties": {
+        "skimlint.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show skimlint diagnostics on functions that are hard to scan."
+        },
+        "skimlint.modelPath": {
+          "type": "string",
+          "default": "",
+          "description": "A skimlint model file to score with (absolute, relative to the first workspace folder, or using ${workspaceFolder}). Empty: the nearest .skimlint/model.json above each file, else the built-in model."
+        }
+      }
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "package": "npx -y @vscode/vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0"
+  }
+}

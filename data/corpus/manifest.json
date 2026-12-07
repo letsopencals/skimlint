@@ -1,0 +1,278 @@
+{
+ "version": 1,
+ "createdAt": "2026-12-07T15:39:10.461Z",
+ "repos": [
+  {
+   "slug": "laravel/framework",
+   "sha": "c8f24c54fb5a54260286f0b02513212a1e0b4cd3",
+   "lang": "php",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "LICENSE.md"
+  },
+  {
+   "slug": "composer/composer",
+   "sha": "479ab66d85de574d177d0f822521272f87781598",
+   "lang": "php",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "nestjs/nest",
+   "sha": "910b0c709bd0c599589ae946d1b27cc906ec62b8",
+   "lang": "ts",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "colinhacks/zod",
+   "sha": "9758cb66f47e82328f80ca59974dad0707f9ed48",
+   "lang": "ts",
+   "kind": "library",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "google-gemini/gemini-cli",
+   "sha": "8ba1fdb293b6647f5f66a0a2fe91cb590d16b6f6",
+   "lang": "ts",
+   "kind": "cli",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "sst/opencode",
+   "sha": "738db245125191b720fd5e98f27118fa879cbe01",
+   "lang": "ts",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "excalidraw/excalidraw",
+   "sha": "b368c3bb37b29b7dcd583c6daf4e186eb3cb6053",
+   "lang": "tsx",
+   "kind": "web-frontend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "bluesky-social/social-app",
+   "sha": "2d795887199711e0497721a37940d51ea6976952",
+   "lang": "tsx",
+   "kind": "app-frontend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "shadcn-ui/ui",
+   "sha": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+   "lang": "tsx",
+   "kind": "ui-library",
+   "license": "MIT",
+   "licenseFile": "LICENSE.md"
+  },
+  {
+   "slug": "expressjs/express",
+   "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+   "lang": "js",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "jquery/jquery",
+   "sha": "3a0ae6f4539985d5140a408d2d188b0ea7b2b22d",
+   "lang": "js",
+   "kind": "library",
+   "license": "MIT",
+   "licenseFile": "LICENSE.txt"
+  },
+  {
+   "slug": "django/django",
+   "sha": "5af01c5de62d33bbe407e02ece4c8f8f2b7b5dde",
+   "lang": "py",
+   "kind": "web-backend",
+   "license": "BSD-3-Clause",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "psf/requests",
+   "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+   "lang": "py",
+   "kind": "library",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "pandas-dev/pandas",
+   "sha": "d5894cd04eaca59acb7cf7b9ac9319821833a6f6",
+   "lang": "py",
+   "kind": "data",
+   "license": "BSD-3-Clause",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "gohugoio/hugo",
+   "sha": "11898832e075404247e5de9b126f41291d111925",
+   "lang": "go",
+   "kind": "cli",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "junegunn/fzf",
+   "sha": "4ed1e6e8ce1d92845c2639cd7a6c7d8246f46238",
+   "lang": "go",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "BurntSushi/ripgrep",
+   "sha": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+   "lang": "rs",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE-MIT"
+  },
+  {
+   "slug": "tokio-rs/tokio",
+   "sha": "d64421a1fcd56d17b6a6347935246fbd22052b74",
+   "lang": "rs",
+   "kind": "runtime",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "spring-projects/spring-framework",
+   "sha": "66cce0bb3b3669c359ad74f926f040a74f406beb",
+   "lang": "java",
+   "kind": "framework",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "google/guava",
+   "sha": "d99e36da947b20b7d6067f13d1b087dab0758476",
+   "lang": "java",
+   "kind": "library",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "rails/rails",
+   "sha": "ad396eb06bc4510ab33e49f43f7952c348b795f4",
+   "lang": "rb",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "MIT-LICENSE"
+  },
+  {
+   "slug": "sinatra/sinatra",
+   "sha": "2e3f79139154b8bfdaad7ad516f35dcb0e70446a",
+   "lang": "rb",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "ktorio/ktor",
+   "sha": "c385467d41d3feae2d431a5220e1fd06e680ca53",
+   "lang": "kt",
+   "kind": "web-backend",
+   "license": "Apache-2.0",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "JamesNK/Newtonsoft.Json",
+   "sha": "52fa3aef1f2cadcd3a3f874251eddc98d3efbbaa",
+   "lang": "cs",
+   "kind": "library",
+   "license": "MIT",
+   "licenseFile": "LICENSE.md"
+  },
+  {
+   "slug": "Alamofire/Alamofire",
+   "sha": "e2b7fd322870326a017e5612c99d66862e4256d2",
+   "lang": "swift",
+   "kind": "library",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "gastownhall/beads",
+   "sha": "c9d5848a9f844883f269ec59442bb95a0fdc5311",
+   "lang": "go",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "meerkatcrm/meerkat-crm",
+   "sha": "485781e5f12f6667d9eadb4d722fbfbc27a8c018",
+   "lang": "go",
+   "kind": "web-backend",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "colbymchenry/codegraph",
+   "sha": "2571b3d11a82e945527ae2138d3f8ffa0cd89267",
+   "lang": "ts",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "wuxiran/cc-pane",
+   "sha": "c72de29357805aff2ee675eb047116f2ab77d849",
+   "lang": "tsx",
+   "kind": "app",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "tony1223/better-agent-terminal",
+   "sha": "d4d14878adb6212c05e3a17494ab5d05c86d97d4",
+   "lang": "tsx",
+   "kind": "app",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "tirth8205/code-review-graph",
+   "sha": "bbdda4b9e4b4818a9f04d7ef96ac0e50da13f208",
+   "lang": "py",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "DimitriFourny/vibeOS",
+   "sha": "95012b38d239eb24bb902412b7308bf8873d0edc",
+   "lang": "rs",
+   "kind": "app",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "jchultarsky/mirador",
+   "sha": "9d48e21bf097c8bdade41440c564d653d1d47a64",
+   "lang": "rs",
+   "kind": "cli",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  },
+  {
+   "slug": "Louis-CFM/coucou",
+   "sha": "ff88a078217ea2855ea6d9d15fa2460dfb064faf",
+   "lang": "swift",
+   "kind": "app",
+   "license": "MIT",
+   "licenseFile": "LICENSE"
+  }
+ ]
+}

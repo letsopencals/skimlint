@@ -1,0 +1,102 @@
+# Refits the weights from the accepted votes and opens a pull request with the candidate model only when it
+# passes the gate in `skimlint study train`. A maintainer decides whether to merge it.
+name: train
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      min-raters:
+        description: Fewest eligible raters before a candidate can be proposed
+        required: false
+        default: '20'
+
+permissions: {}
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      propose: ${{ steps.train.outputs.propose }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - run: npm ci --ignore-scripts
+
+      - name: Train and gate the candidate
+        id: train
+        env:
+          MIN_RATERS: ${{ inputs.min-raters || '20' }}
+        run: |
+          set -uo pipefail
+          if [[ ! "$MIN_RATERS" =~ ^[0-9]+$ ]]; then echo "min-raters must be a whole number"; exit 1; fi
+          npx tsx packages/core/src/cli.ts study train --votes data/votes --corpus data/corpus \
+            --current packages/core/models/default.json --out .cache/candidate --min-raters "$MIN_RATERS"
+          code=$?
+          case "$code" in
+            0) echo "propose=true" >> "$GITHUB_OUTPUT" ;;
+            10) echo "propose=false" >> "$GITHUB_OUTPUT"; echo "The candidate did not pass the gate; the current model stays." ;;
+            *) echo "study train failed with exit $code"; exit "$code" ;;
+          esac
+          cat .cache/candidate/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate
+          path: .cache/candidate/
+          include-hidden-files: true
+          retention-days: 30
+
+  propose:
+    needs: train
+    if: needs.train.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate
+          path: ${{ runner.temp }}/candidate
+
+      - name: Open a pull request with the candidate model and its report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          CANDIDATE: ${{ runner.temp }}/candidate
+        run: |
+          set -euo pipefail
+          day="$(date -u +%Y-%m-%d)"
+          branch="train/$day-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          cp "$CANDIDATE/model.json" packages/core/models/default.json
+          mkdir -p data/train-reports
+          cp "$CANDIDATE/report.md" "data/train-reports/$day.md"
+          git add packages/core/models/default.json "data/train-reports/$day.md"
+          git commit -m "Candidate model from the $day training run"
+          git push origin "$branch"
+          head -c 60000 "$CANDIDATE/report.md" > body.md
+          gh pr create --repo "$REPO" --base "$BASE" --head "$branch" \
+            --title "Candidate model from the $day training run" --body-file body.md

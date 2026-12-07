@@ -1,0 +1,124 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      # Secrets cannot be read in a step's `if`. This step records which ones exist, and each token is passed
+      # only to the step that publishes with it, never to install, test or build.
+      - name: Which registries to publish to
+        id: secrets
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          {
+            echo "npm=$([ -n "$NPM_TOKEN" ] && echo true || echo false)"
+            echo "vsce=$([ -n "$VSCE_PAT" ] && echo true || echo false)"
+            echo "ovsx=$([ -n "$OVSX_PAT" ] && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: npm ci
+
+      - name: Tag matches the package versions
+        run: |
+          version="${TAG#v}"
+          for manifest in packages/core/package.json packages/vscode/package.json plugin/.claude-plugin/plugin.json; do
+            found="$(node -p "require('./$manifest').version")"
+            if [ "$found" != "$version" ]; then
+              echo "::error::$manifest has version $found, the tag says $version"
+              exit 1
+            fi
+          done
+
+      - name: Typecheck, test, build
+        run: |
+          npm run typecheck
+          npm run typecheck -w skimlint-vscode
+          npm test
+          npm run build
+
+      - name: Bundles match the tagged commit
+        run: |
+          git ls-files --error-unmatch plugin/dist/skimlint.mjs plugin/dist/skimlint-lsp.mjs
+          npm run bundle
+          git diff --exit-code --stat -- plugin/dist
+
+      - name: Publish to npm
+        if: ${{ steps.secrets.outputs.npm == 'true' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public -w skimlint
+
+      # Always packaged: the .vsix goes on the GitHub release, so VS Code and Cursor users can install it
+      # without a marketplace listing.
+      - name: Package the VS Code extension
+        working-directory: packages/vscode
+        run: npx -y @vscode/vsce@4.1.1 package --no-dependencies --out "$RUNNER_TEMP/skimlint.vsix"
+
+      - name: Publish to the VS Code Marketplace
+        if: ${{ steps.secrets.outputs.vsce == 'true' }}
+        working-directory: packages/vscode
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx -y @vscode/vsce@4.1.1 publish --packagePath "$RUNNER_TEMP/skimlint.vsix" --pat "$VSCE_PAT"
+
+      - name: Publish to Open VSX
+        if: ${{ steps.secrets.outputs.ovsx == 'true' }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx -y ovsx@1.4.0 publish "$RUNNER_TEMP/skimlint.vsix" --pat "$OVSX_PAT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix
+          path: ${{ runner.temp }}/skimlint.vsix
+          if-no-files-found: error
+
+  # A separate job holds the write permission, so nothing that installs or builds runs with it.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+          path: assets
+      - name: Create the GitHub release with the VS Code extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" assets/skimlint.vsix --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+

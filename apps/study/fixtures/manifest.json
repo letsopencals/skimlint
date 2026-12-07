@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-07T00:00:00Z",
+  "repos": [
+    { "slug": "fixture/ts-shop", "sha": "0000000000000000000000000000000000000001", "license": "MIT", "licenseFile": "LICENSE", "lang": "ts", "kind": "web-backend" },
+    { "slug": "fixture/py-notes", "sha": "0000000000000000000000000000000000000002", "license": "MIT", "licenseFile": "LICENSE", "lang": "py", "kind": "library" },
+    { "slug": "fixture/go-queue", "sha": "0000000000000000000000000000000000000003", "license": "MIT", "licenseFile": "LICENSE", "lang": "go", "kind": "infra" },
+    { "slug": "fixture/php-blog", "sha": "0000000000000000000000000000000000000004", "license": "MIT", "licenseFile": "LICENSE", "lang": "php", "kind": "web-backend" }
+  ]
+}

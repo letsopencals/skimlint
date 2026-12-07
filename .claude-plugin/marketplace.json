@@ -1,0 +1,14 @@
+{
+  "name": "skimlint",
+  "description": "skimlint: readability feedback for code, from how it looks. Plugin for Claude Code.",
+  "owner": {
+    "name": "Opencals"
+  },
+  "plugins": [
+    {
+      "name": "skimlint",
+      "source": "./plugin",
+      "description": "Readability feedback for code Claude writes: hook on edits, language server diagnostics, readable-code skill, /skimlint:review."
+    }
+  ]
+}

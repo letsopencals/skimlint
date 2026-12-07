@@ -1,0 +1,252 @@
+{
+ "version": 2,
+ "createdAt": "2026-12-07T14:15:26.299Z",
+ "weightsName": "v2",
+ "weights": {
+  "para_max": 1.5,
+  "para_p50": 1,
+  "monolith_share": 0.5,
+  "overblank": 0.5,
+  "blank_ratio": 0.5,
+  "depth_max": 0.25,
+  "depth_mean": 1,
+  "jaggedness": 1.5,
+  "deep_share": 0.5,
+  "ink_p90": 1,
+  "runs_p90": 1,
+  "symbol_ratio": 0.5,
+  "inline_nesting_max": 1,
+  "len_p95": 1,
+  "len_std": 0.5,
+  "long_share": 1,
+  "overflow_rows": 1,
+  "cascade_run_max": 1,
+  "chain_run_max": 0.3,
+  "inline_ternary_max": 1,
+  "logic_per_line": 1,
+  "align_share": -0.5,
+  "repeat_share": -1,
+  "prefix_share": -0.75,
+  "shape_entropy": 1,
+  "short_word_share": 1.5,
+  "long_word_share": -0.3,
+  "vocab_richness": 0.5,
+  "name_len_mean": 0.3
+ },
+ "norms": {
+  "lines": {
+   "median": 9,
+   "scale": 7.412999999999999
+  },
+  "ink_total": {
+   "median": 237,
+   "scale": 182.35979999999998
+  },
+  "para_max": {
+   "median": 7,
+   "scale": 4.4478
+  },
+  "para_p50": {
+   "median": 6,
+   "scale": 2.9652
+  },
+  "monolith_share": {
+   "median": 1,
+   "scale": 0.21050503384493013
+  },
+  "overblank": {
+   "median": 0,
+   "scale": 0.02144820760039561
+  },
+  "blank_ratio": {
+   "median": 0,
+   "scale": 0.055439024857173475
+  },
+  "depth_max": {
+   "median": 2,
+   "scale": 1.4826
+  },
+  "depth_mean": {
+   "median": 1,
+   "scale": 0.59304
+  },
+  "jaggedness": {
+   "median": 0.5,
+   "scale": 0.14825999999999995
+  },
+  "deep_share": {
+   "median": 0,
+   "scale": 0.06060864599789104
+  },
+  "ink_p90": {
+   "median": 52.5,
+   "scale": 18.087720000000004
+  },
+  "runs_p90": {
+   "median": 11,
+   "scale": 4.151280000000006
+  },
+  "symbol_ratio": {
+   "median": 0.12987012987012986,
+   "scale": 0.04837704545454548
+  },
+  "inline_nesting_max": {
+   "median": 2,
+   "scale": 1.4826
+  },
+  "literal_share": {
+   "median": 0.022598870056497175,
+   "scale": 0.03350508474576271
+  },
+  "comma_end_share": {
+   "median": 0,
+   "scale": 0.14379040251623995
+  },
+  "len_p95": {
+   "median": 70.75,
+   "scale": 22.60965
+  },
+  "len_std": {
+   "median": 23.170706067870142,
+   "scale": 8.304395826902487
+  },
+  "long_share": {
+   "median": 0,
+   "scale": 0.005203048275093825
+  },
+  "overflow_rows": {
+   "median": 0,
+   "scale": 0.11281780392683066
+  },
+  "cascade_run_max": {
+   "median": 0,
+   "scale": 0.23087105263157895
+  },
+  "chain_run_max": {
+   "median": 0,
+   "scale": 0.11257235961838333
+  },
+  "inline_ternary_max": {
+   "median": 0,
+   "scale": 0.16480282439932262
+  },
+  "logic_per_line": {
+   "median": 0,
+   "scale": 0.05558992641342329
+  },
+  "align_share": {
+   "median": 0,
+   "scale": 0.000889875620254007
+  },
+  "repeat_share": {
+   "median": 0,
+   "scale": 0.12595692883536047
+  },
+  "prefix_share": {
+   "median": 0,
+   "scale": 0.07262104982287233
+  },
+  "shape_entropy": {
+   "median": 0.8982265179691364,
+   "scale": 0.1508893644589583
+  },
+  "short_word_share": {
+   "median": 0,
+   "scale": 0.04242633251072987
+  },
+  "long_word_share": {
+   "median": 0,
+   "scale": 0.004971836822187877
+  },
+  "comment_share": {
+   "median": 0,
+   "scale": 0.0646914462117429
+  },
+  "vocabulary": {
+   "median": 15,
+   "scale": 8.8956
+  },
+  "vocab_richness": {
+   "median": 0.8643856189774725,
+   "scale": 0.0659999588641314
+  },
+  "name_len_mean": {
+   "median": 7.114285714285714,
+   "scale": 1.7838266666666682
+  }
+ },
+ "viewport": {
+  "cols": 120,
+  "rows": 50
+ },
+ "exposureLines": 20,
+ "quantiles": [
+  {
+   "q": 0.5,
+   "badness": 0.0709
+  },
+  {
+   "q": 0.75,
+   "badness": 0.3061
+  },
+  {
+   "q": 0.9,
+   "badness": 0.8729
+  },
+  {
+   "q": 0.95,
+   "badness": 1.5068
+  },
+  {
+   "q": 0.98,
+   "badness": 2.5617
+  },
+  {
+   "q": 0.99,
+   "badness": 3.39
+  },
+  {
+   "q": 0.995,
+   "badness": 4.1574
+  },
+  {
+   "q": 0.999,
+   "badness": 5.8817
+  }
+ ],
+ "thresholds": {
+  "info": 1.506799298306617,
+  "warning": 3.389973142691441
+ },
+ "source": {
+  "roots": [
+   "laravel/framework",
+   "composer/composer",
+   "nestjs/nest",
+   "colinhacks/zod",
+   "google-gemini/gemini-cli",
+   "sst/opencode",
+   "excalidraw/excalidraw",
+   "bluesky-social/social-app",
+   "shadcn-ui/ui",
+   "expressjs/express",
+   "jquery/jquery",
+   "django/django",
+   "psf/requests",
+   "pandas-dev/pandas",
+   "gohugoio/hugo",
+   "junegunn/fzf",
+   "BurntSushi/ripgrep",
+   "tokio-rs/tokio",
+   "spring-projects/spring-framework",
+   "google/guava",
+   "rails/rails",
+   "sinatra/sinatra",
+   "ktorio/ktor",
+   "JamesNK/Newtonsoft.Json",
+   "Alamofire/Alamofire"
+  ],
+  "files": 23613,
+  "units": 119282
+ }
+}

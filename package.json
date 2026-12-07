@@ -1,0 +1,27 @@
+{
+  "name": "skimlint-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "skimlint": "tsx packages/core/src/cli.ts",
+    "scan": "tsx packages/core/src/cli.ts scan",
+    "build": "npm run build -w skimlint",
+    "bundle": "node packages/core/scripts/bundle.mjs && node packages/vscode/scripts/build.mjs",
+    "typecheck": "npm run typecheck -w skimlint",
+    "test": "npm test -w skimlint",
+    "corpus": "tsx packages/core/src/cli.ts corpus",
+    "study": "npm run build && npm run dev -w skimlint-study",
+    "train": "tsx packages/core/src/cli.ts study train"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}

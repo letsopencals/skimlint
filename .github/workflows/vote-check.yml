@@ -1,0 +1,224 @@
+# Checks a pull request that adds votes. Runs on pull_request_target so it can comment and merge, which is
+# why it never checks out or runs anything from the PR: the checker, its dependencies and the corpus come
+# from the base branch, and the PR's vote files are read as data with `git show`.
+name: vote-check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths: ['data/votes/**']
+
+permissions: {}
+
+concurrency:
+  group: vote-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - name: Check out the base branch (never the PR)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install the base branch's dependencies without install scripts
+        run: npm ci --ignore-scripts
+
+      - name: Read the PR's vote files as data and enforce the path rule
+        id: paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          # The study app's bot account (e.g. `skimlint-study[bot]`), set as a repository variable.
+          STUDY_BOT: ${{ vars.STUDY_BOT_LOGIN }}
+        run: |
+          set -euo pipefail
+          problems="$RUNNER_TEMP/path-problems.txt"
+          : > "$problems"
+          problem() { printf -- '- %s\n' "$1" >> "$problems"; }
+
+          # A voter's own PR: the rater is the author. A PR the study app opened for a signed-in voter: the
+          # rater is in the branch name `votes/gh-<login>`, trusted only because the bot opened it from a branch
+          # of this repository (fork PRs and other authors can't claim someone else's directory).
+          login="${AUTHOR,,}"
+          if [[ -n "$STUDY_BOT" && "$AUTHOR" == "$STUDY_BOT" ]]; then
+            if [[ "$HEAD_REPO" == "$BASE_REPO" && "$HEAD_REF" =~ ^votes/gh-([a-z0-9][a-z0-9-]{0,38})$ ]]; then
+              login="${BASH_REMATCH[1]}"
+            else
+              problem "a study-app PR must come from a branch votes/gh-<login> of this repository"
+              login="invalid"
+            fi
+          fi
+          if [[ ! "$login" =~ ^[a-z0-9][a-z0-9-]{0,38}$ ]]; then
+            problem "the PR author's login cannot be a rater directory"
+            login="invalid"
+          fi
+          rater="gh-$login"
+          echo "rater=$rater" >> "$GITHUB_OUTPUT"
+
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.$SERVER/.extraheader=$auth" fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head"
+          if [[ "$(git rev-parse refs/remotes/pr/head)" != "$HEAD_SHA" ]]; then
+            problem "the PR moved while this check ran; the next run checks the new head"
+          fi
+          merge_base="$(git merge-base HEAD "$HEAD_SHA")"
+
+          allowed="^data/votes/$rater/([A-Za-z0-9][A-Za-z0-9._-]{0,99}\.jsonl|profile\.json)\$"
+          count=0
+          while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+            count=$((count + 1))
+            if [[ ! "$path" =~ $allowed ]]; then
+              problem "changed file outside data/votes/$rater/ or with an unexpected name"
+              continue
+            fi
+            case "$status" in
+              A) ;;
+              M)
+                if [[ "$path" == *.jsonl ]]; then
+                  size="$(git cat-file -s "$merge_base:$path")"
+                  if ! cmp -s <(git show "$merge_base:$path") <(git show "$HEAD_SHA:$path" | head -c "$size"); then
+                    problem "$path rewrites earlier votes instead of appending"
+                  fi
+                fi
+                ;;
+              *) problem "$path is deleted, renamed or retyped (status $status); only additions and appends are accepted" ;;
+            esac
+          done < <(git diff --no-renames --name-status -z "$merge_base" "$HEAD_SHA")
+          if [[ "$count" -eq 0 ]]; then problem "no changed files"; fi
+          if [[ "$count" -gt 200 ]]; then problem "more than 200 changed files"; fi
+
+          votes="$RUNNER_TEMP/votes/$rater"
+          mkdir -p "$votes"
+          while IFS= read -r -d '' entry; do
+            meta="${entry%%$'\t'*}"
+            path="${entry#*$'\t'}"
+            read -r mode type _ <<< "$meta"
+            name="${path##*/}"
+            if [[ "$mode" != "100644" || "$type" != "blob" || ! "$name" =~ ^([A-Za-z0-9][A-Za-z0-9._-]{0,99}\.jsonl|profile\.json)$ ]]; then
+              problem "data/votes/$rater/ holds an entry that is not a plain vote file"
+              continue
+            fi
+            if [[ "$(git cat-file -s "$HEAD_SHA:$path")" -gt 5000000 ]]; then
+              problem "$name is larger than 5 MB"
+              continue
+            fi
+            git show "$HEAD_SHA:$path" > "$votes/$name"
+          done < <(git ls-tree -r -z "$HEAD_SHA" -- "data/votes/$rater/")
+
+          if [[ -s "$problems" ]]; then echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Run the base branch's vote check on the PR's votes
+        id: verdict
+        env:
+          PATHS_OK: ${{ steps.paths.outputs.ok }}
+          RATER: ${{ steps.paths.outputs.rater }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          {
+            echo "## Path rule"
+            echo
+            if [[ "$PATHS_OK" == "true" ]]; then echo "Every changed file is a vote file under \`data/votes/$RATER/\` that was added or appended to."; else cat "$RUNNER_TEMP/path-problems.txt"; fi
+            echo
+          } > "$out/report.md"
+
+          verdict="flagged"
+          if [[ "$PATHS_OK" == "true" ]]; then
+            npx tsx packages/core/src/cli.ts study check "$RUNNER_TEMP/votes/$RATER" --corpus data/corpus --format json > "$out/check.json"
+            code=$?
+            npx tsx packages/core/src/cli.ts study check "$RUNNER_TEMP/votes/$RATER" --corpus data/corpus --format md >> "$out/report.md" || true
+            parsed="$(jq -r '.verdict // empty' "$out/check.json" 2>/dev/null || true)"
+            case "$code:$parsed" in
+              0:clean) verdict="clean" ;;
+              10:flagged) verdict="flagged" ;;
+              11:rejected) verdict="rejected" ;;
+              *) verdict="flagged"; printf '\nThe vote check did not finish (exit %s); a maintainer needs to look.\n' "$code" >> "$out/report.md" ;;
+            esac
+          fi
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$verdict" > "$out/verdict.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vote-check
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+
+  respond:
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: vote-check
+          path: out
+
+      - name: Comment, then auto-merge a clean batch or label it for a maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          VERDICT: ${{ needs.check.outputs.verdict }}
+        run: |
+          set -euo pipefail
+          if [[ ! -s out/report.md ]]; then
+            mkdir -p out
+            printf '## Vote check\n\nThe check job failed before writing a report; a maintainer needs to look.\n' > out/report.md
+          fi
+          head -c 60000 out/report.md > body.md
+          printf '\n\n<sub>Verdict: %s, for commit %s</sub>\n' "${VERDICT:-none}" "$HEAD_SHA" >> body.md
+          gh pr comment "$PR" --repo "$REPO" --body-file body.md --edit-last \
+            || gh pr comment "$PR" --repo "$REPO" --body-file body.md
+
+          if [[ "$VERDICT" == "clean" ]]; then
+            gh pr edit "$PR" --repo "$REPO" --remove-label votes:flagged || true
+            gh pr merge "$PR" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA"
+          else
+            gh pr merge "$PR" --repo "$REPO" --disable-auto || true
+            gh label create votes:flagged --repo "$REPO" --color d93f0b --description "Vote batch needs a maintainer" || true
+            gh pr edit "$PR" --repo "$REPO" --add-label votes:flagged
+          fi
+
+  # Passes only for a clean batch, so the PR's checks show red for a flagged or rejected one. Auto-merge
+  # waits for required checks, but a required check from this path-filtered workflow would stay pending on
+  # every PR that touches no votes; require it only through a ruleset scoped to vote branches.
+  gate:
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Pass only a clean batch
+        env:
+          VERDICT: ${{ needs.check.outputs.verdict }}
+        run: |
+          echo "verdict: ${VERDICT:-none}"
+          [[ "$VERDICT" == "clean" ]]

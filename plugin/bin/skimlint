@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs the skimlint CLI. The first of these that exists wins:
+#   1. $SKIMLINT_HOME/dist/cli.js (a checkout of packages/core you point at)
+#   2. packages/core/dist/cli.js, when this plugin is read in place from a skimlint checkout, so
+#      `npm run build` takes effect without re-bundling
+#   3. dist/skimlint.mjs, the self-contained bundle shipped inside the plugin (what a marketplace install uses)
+#   4. `skimlint` on PATH (npm install -g skimlint, or npm link)
+# Never fails a tool call: if no CLI is found it says so on stderr and exits 0.
+here="$(cd "$(dirname "$0")" && pwd)"
+for cli in "${SKIMLINT_HOME:+$SKIMLINT_HOME/dist/cli.js}" "$here/../../packages/core/dist/cli.js" "$here/../dist/skimlint.mjs"; do
+  [ -n "$cli" ] && [ -f "$cli" ] && exec node "$cli" "$@"
+done
+if command -v skimlint >/dev/null 2>&1; then exec skimlint "$@"; fi
+echo "skimlint: CLI not found (reinstall the plugin, set SKIMLINT_HOME, or npm install -g skimlint)" >&2
+exit 0

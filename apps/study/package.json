@@ -1,0 +1,22 @@
+{
+  "name": "skimlint-study",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 4848",
+    "build": "npm run build --prefix ../.. && next build",
+    "start": "next start -p 4848"
+  },
+  "dependencies": {
+    "skimlint": "*",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
